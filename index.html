@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>The South Sea Bubble — An Interactive Chronicle of History's Greatest Financial Folly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-primary:#f4efe4;
+  --bg-secondary:#eee8db;
+  --bg-tertiary:#e6dfd0;
+  --bg-card:#faf7f0;
+  --bg-glass:rgba(244,239,228,0.88);
+  --bg-hover:rgba(26,35,50,0.04);
+  --text-primary:#1a2332;
+  --text-secondary:#4a5568;
+  --text-tertiary:#8a9ab0;
+  --gold:#c9a84c;
+  --gold-bright:#d4a017;
+  --gold-dim:rgba(201,168,76,0.15);
+  --navy:#1a2332;
+  --navy-light:#2d3e54;
+  --navy-bright:#3b5276;
+  --crimson:#b91c1c;
+  --crimson-dim:rgba(185,28,28,0.12);
+  --profit:#166534;
+  --profit-dim:rgba(22,101,52,0.1);
+  --sea:#1e6091;
+  --sea-dim:rgba(30,96,145,0.1);
+  --royal:#7c3aed;
+  --royal-dim:rgba(124,58,237,0.08);
+  --amber:#b45309;
+  --amber-dim:rgba(180,83,9,0.1);
+  --border:#d5cdb8;
+  --border-light:#e2dbc9;
+  --shadow-sm:0 1px 3px rgba(26,35,50,0.06);
+  --shadow-md:0 4px 12px rgba(26,35,50,0.08);
+  --shadow-lg:0 8px 24px rgba(26,35,50,0.12);
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:14px;
+  --font-display:'Playfair Display',serif;
+  --font-body:'Libre Baskerville',serif;
+  --font-mono:'DM Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;font-family:var(--font-body);background:var(--bg-primary);color:var(--text-primary)}
+body{
+  display:flex;flex-direction:column;
+  background-image:
+    radial-gradient(ellipse at 15% 50%,rgba(201,168,76,0.04) 0%,transparent 50%),
+    radial-gradient(ellipse at 85% 15%,rgba(30,96,145,0.03) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 90%,rgba(185,28,28,0.02) 0%,transparent 50%);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:10000;
+  opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--gold-dim);color:var(--text-primary)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg-secondary)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+/* ── HEADER ── */
+header{
+  height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;
+  background:var(--navy);border-bottom:1px solid rgba(201,168,76,0.2);
+  position:relative;z-index:100;flex-shrink:0;
+}
+header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold) 15%,var(--gold-bright) 50%,var(--gold) 85%,transparent);
+  opacity:0.6;
+}
+.header-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-display);font-weight:700;font-size:15px;
+  letter-spacing:2.5px;color:#f0e6d0;white-space:nowrap;
+}
+.header-logo .icon{font-size:18px;color:var(--gold)}
+.header-subtitle{
+  font-family:var(--font-display);font-size:10px;font-weight:400;font-style:italic;
+  letter-spacing:1.5px;color:rgba(240,230,208,0.5);
+  border-left:1px solid rgba(201,168,76,0.3);padding-left:14px;white-space:nowrap;
+}
+.header-ticker{
+  display:flex;align-items:center;gap:8px;margin-left:auto;
+  font-family:var(--font-mono);font-size:12px;
+  letter-spacing:0.5px;white-space:nowrap;
+}
+.ticker-label{color:rgba(240,230,208,0.5);font-size:10px;letter-spacing:1px}
+.ticker-price{font-weight:500;font-size:14px;transition:color 0.4s}
+.ticker-change{font-size:10px;transition:color 0.4s}
+.header-badge{
+  font-family:var(--font-display);font-size:8.5px;font-weight:600;
+  letter-spacing:2px;color:var(--gold);
+  border:1px solid rgba(201,168,76,0.3);padding:3px 10px;border-radius:2px;
+  white-space:nowrap;
+}
+.header-date{
+  font-family:var(--font-mono);font-size:11px;color:rgba(240,230,208,0.6);
+  letter-spacing:0.5px;min-width:110px;text-align:right;
+}
+
+/* ── MAIN LAYOUT ── */
+main{flex:1;display:flex;overflow:hidden;min-height:0}
+.panel-left{
+  width:380px;flex-shrink:0;display:flex;flex-direction:column;
+  background:var(--bg-secondary);border-right:1px solid var(--border);overflow:hidden;
+}
+.panel-center{flex:1;position:relative;min-width:0}
+.panel-right{
+  width:320px;flex-shrink:0;display:flex;flex-direction:column;
+  background:var(--bg-secondary);border-left:1px solid var(--border);overflow-y:auto;
+}
+
+/* ── LEFT PANEL: EVENT FEED ── */
+.feed-header{padding:14px 16px 0;flex-shrink:0}
+.feed-title{
+  font-family:var(--font-display);font-size:11px;font-weight:700;
+  letter-spacing:2.5px;color:var(--text-tertiary);margin-bottom:10px;
+}
+.feed-tabs{display:flex;gap:0;border-bottom:1px solid var(--border)}
+.feed-tab{
+  padding:8px 11px;font-family:var(--font-mono);font-size:9px;
+  letter-spacing:0.5px;color:var(--text-tertiary);cursor:pointer;
+  border:none;background:none;border-bottom:2px solid transparent;
+  transition:all 0.2s;white-space:nowrap;
+}
+.feed-tab:hover{color:var(--text-secondary);background:var(--bg-hover)}
+.feed-tab.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:500}
+.feed-list{
+  flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+}
+.event-card{
+  background:var(--bg-card);border:1px solid var(--border-light);
+  border-radius:var(--radius-sm);padding:12px 14px;cursor:pointer;
+  border-left:3px solid var(--border);transition:all 0.2s;
+  animation:card-in 0.4s cubic-bezier(0.22,1,0.36,1) both;
+  box-shadow:var(--shadow-sm);
+}
+.event-card:hover{
+  border-left-color:var(--navy);background:var(--bg-hover);
+  box-shadow:var(--shadow-md);transform:translateX(2px);
+}
+.event-card.active{border-left-color:var(--gold);background:rgba(201,168,76,0.04)}
+.event-card.decisive{
+  border-left-color:var(--crimson);
+  box-shadow:var(--shadow-sm),inset 0 0 0 1px rgba(185,28,28,0.08);
+}
+.event-card.decisive::before{
+  content:'TURNING POINT';display:inline-block;
+  font-family:var(--font-mono);font-size:8px;font-weight:500;
+  letter-spacing:1.5px;color:var(--crimson);
+  background:var(--crimson-dim);padding:2px 6px;border-radius:2px;
+  margin-bottom:6px;
+}
+.event-date{
+  font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary);
+  letter-spacing:0.5px;margin-bottom:4px;
+}
+.event-title{
+  font-family:var(--font-display);font-size:13.5px;font-weight:700;
+  color:var(--text-primary);line-height:1.3;margin-bottom:4px;
+}
+.event-desc{
+  font-family:var(--font-body);font-size:12.5px;font-weight:400;
+  color:var(--text-secondary);line-height:1.5;margin-bottom:8px;
+}
+.event-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{
+  font-family:var(--font-mono);font-size:8px;letter-spacing:0.5px;
+  padding:2px 7px;border-radius:2px;font-weight:500;
+}
+.tag-finance{background:var(--gold-dim);color:#8b6c24}
+.tag-politics{background:var(--sea-dim);color:var(--sea)}
+.tag-trade{background:var(--profit-dim);color:var(--profit)}
+.tag-scandal{background:var(--crimson-dim);color:var(--crimson)}
+.tag-mania{background:var(--amber-dim);color:var(--amber)}
+.tag-crash{background:rgba(185,28,28,0.12);color:#991b1b}
+.tag-royal{background:var(--royal-dim);color:var(--royal)}
+.tag-social{background:rgba(100,116,139,0.1);color:#475569}
+@keyframes card-in{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── MAP ── */
+#map{width:100%;height:100%;background:var(--bg-tertiary)}
+.leaflet-tile-pane{filter:sepia(15%) saturate(90%) brightness(102%) contrast(95%)}
+.river-line{pointer-events:none}
+.route-trail{pointer-events:none}
+.bubble-zone-circle{animation:bubble-pulse 3s ease-in-out infinite}
+@keyframes bubble-pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.geo-label{
+  font-family:var(--font-body);font-weight:400;font-style:italic;
+  white-space:nowrap;pointer-events:none;
+}
+.geo-label.water{
+  font-size:11px;color:rgba(30,96,145,0.4);letter-spacing:4px;
+}
+.geo-label.terrain{
+  font-size:9.5px;color:rgba(120,100,70,0.4);letter-spacing:2px;
+  font-family:var(--font-display);font-style:normal;font-weight:400;
+}
+.geo-label.region{
+  font-size:10px;color:rgba(26,35,50,0.25);letter-spacing:4px;
+  font-family:var(--font-display);font-style:normal;font-weight:600;
+}
+.map-legend{
+  position:absolute;bottom:14px;left:14px;z-index:500;
+  background:rgba(250,247,240,0.92);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:10px 14px;box-shadow:var(--shadow-md);
+  font-family:var(--font-mono);font-size:8.5px;color:var(--text-secondary);
+  letter-spacing:0.3px;display:flex;flex-direction:column;gap:5px;
+}
+.map-legend-title{
+  font-family:var(--font-display);font-size:9px;font-weight:700;
+  letter-spacing:1.5px;color:var(--text-tertiary);margin-bottom:2px;
+}
+.legend-row{display:flex;align-items:center;gap:7px}
+.legend-swatch{width:18px;height:4px;border-radius:2px;flex-shrink:0}
+.legend-circle{width:8px;height:8px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,0.08)}
+.leaflet-popup-content-wrapper{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);
+  font-family:var(--font-body);color:var(--text-primary);
+}
+.leaflet-popup-tip{background:var(--bg-card)}
+.leaflet-popup-content{font-size:13px;line-height:1.4;margin:10px 14px}
+.leaflet-popup-content b{font-family:var(--font-display);font-size:12px;letter-spacing:0.5px}
+.leaflet-control-zoom a{
+  background:var(--bg-card)!important;color:var(--text-primary)!important;
+  border-color:var(--border)!important;font-family:var(--font-mono)!important;
+}
+.leaflet-control-zoom a:hover{background:var(--bg-tertiary)!important}
+.city-label{
+  font-family:var(--font-display);font-size:9.5px;font-weight:600;
+  color:var(--text-tertiary);letter-spacing:1.5px;
+  text-shadow:1px 1px 2px var(--bg-primary),-1px -1px 2px var(--bg-primary),
+  1px -1px 2px var(--bg-primary),-1px 1px 2px var(--bg-primary);
+  white-space:nowrap;opacity:0.65;
+}
+.city-label.major{font-size:11px;opacity:0.85;color:var(--text-secondary)}
+.marker-pulse{animation:marker-glow 2s ease-in-out infinite}
+@keyframes marker-glow{
+  0%,100%{filter:drop-shadow(0 0 3px rgba(201,168,76,0.3))}
+  50%{filter:drop-shadow(0 0 10px rgba(201,168,76,0.7))}
+}
+.trade-line{animation:dash-flow 1.5s linear infinite}
+@keyframes dash-flow{to{stroke-dashoffset:-28}}
+
+/* ── FIGURE MARKERS ── */
+.figure-marker-wrapper{
+  transition:transform 1s cubic-bezier(0.25,0.46,0.45,0.94)!important;
+  z-index:800!important;
+}
+.figure-marker{
+  display:flex;flex-direction:column;align-items:center;
+  filter:drop-shadow(0 3px 8px rgba(26,35,50,0.4));
+  cursor:pointer;
+}
+.figure-marker:hover{
+  filter:drop-shadow(0 4px 12px rgba(201,168,76,0.5));
+  transform:scale(1.08);
+}
+.figure-marker-coin{width:44px;height:44px}
+.figure-marker-coin svg{display:block}
+.figure-marker-label{
+  font-family:var(--font-display);font-size:7px;font-weight:700;
+  letter-spacing:1.2px;color:var(--text-primary);
+  background:rgba(250,247,240,0.92);padding:2px 6px;border-radius:3px;
+  margin-top:2px;white-space:nowrap;
+  border:1px solid var(--border);box-shadow:0 1px 3px rgba(26,35,50,0.1);
+}
+.figure-marker.schemer .figure-marker-label{border-left:2px solid var(--gold)}
+.figure-marker.hero .figure-marker-label{border-left:2px solid var(--profit)}
+.figure-marker.royal .figure-marker-label{border-left:2px solid var(--royal)}
+.figure-marker.victim .figure-marker-label{border-left:2px solid var(--sea)}
+
+/* ── RIGHT PANEL ── */
+.metrics-section{padding:16px;border-bottom:1px solid var(--border)}
+.metrics-section:last-child{border-bottom:none}
+.section-title{
+  font-family:var(--font-display);font-size:10px;font-weight:700;
+  letter-spacing:2.5px;color:var(--text-tertiary);margin-bottom:12px;
+}
+/* Stock Price */
+.stock-wrap{display:flex;align-items:flex-end;gap:14px;margin-bottom:10px}
+.stock-price{
+  font-family:var(--font-display);font-size:38px;font-weight:800;
+  line-height:1;transition:color 0.4s;
+}
+.stock-meta{display:flex;flex-direction:column;gap:2px}
+.stock-change{
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  letter-spacing:0.3px;transition:color 0.4s;
+}
+.stock-label{
+  font-family:var(--font-mono);font-size:9px;color:var(--text-tertiary);
+  letter-spacing:0.5px;
+}
+/* Sparkline */
+.sparkline-wrap{
+  width:100%;height:60px;background:var(--bg-card);
+  border:1px solid var(--border-light);border-radius:var(--radius-sm);
+  overflow:hidden;position:relative;
+}
+.sparkline-wrap svg{width:100%;height:100%}
+/* Fever */
+.fever-wrap{display:flex;align-items:flex-end;gap:14px}
+.fever-value{
+  font-family:var(--font-display);font-size:32px;font-weight:800;
+  line-height:1;transition:color 0.4s;
+}
+.fever-bar-wrap{flex:1;display:flex;flex-direction:column;gap:4px}
+.fever-bar{
+  height:8px;background:var(--bg-tertiary);border-radius:4px;overflow:hidden;
+  border:1px solid var(--border-light);
+}
+.fever-fill{
+  height:100%;border-radius:4px;transition:width 0.6s cubic-bezier(0.22,1,0.36,1),background 0.4s;
+}
+.fever-label{
+  font-family:var(--font-mono);font-size:9px;color:var(--text-tertiary);
+  letter-spacing:0.5px;
+}
+/* Sentiment */
+.sentiment-row{margin-bottom:10px}
+.sentiment-name{
+  font-family:var(--font-mono);font-size:9.5px;color:var(--text-secondary);
+  letter-spacing:0.5px;margin-bottom:4px;display:flex;justify-content:space-between;
+}
+.sentiment-bar{
+  height:6px;display:flex;border-radius:3px;overflow:hidden;
+  background:var(--bg-tertiary);border:1px solid var(--border-light);
+}
+.sent-invested{transition:width 0.6s ease;border-radius:3px}
+.sentiment-legend{
+  display:flex;gap:14px;margin-top:10px;
+  font-family:var(--font-mono);font-size:8.5px;color:var(--text-tertiary);
+}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-item{
+  background:var(--bg-card);border:1px solid var(--border-light);
+  border-radius:var(--radius-sm);padding:10px;
+}
+.stat-value{
+  font-family:var(--font-display);font-size:18px;font-weight:800;
+  color:var(--text-primary);line-height:1;margin-bottom:2px;
+  transition:color 0.4s;
+}
+.stat-label{
+  font-family:var(--font-mono);font-size:8px;color:var(--text-tertiary);
+  letter-spacing:0.5px;
+}
+/* Figures */
+.figures-grid{display:flex;flex-direction:column;gap:6px}
+.figure-row{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 8px;border-radius:var(--radius-sm);
+  transition:background 0.15s;
+}
+.figure-row:hover{background:var(--bg-hover)}
+.figure-icon{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:12px;font-weight:700;
+  color:white;flex-shrink:0;
+}
+.figure-icon.schemer{background:var(--gold);border:2px solid var(--gold-dim)}
+.figure-icon.hero{background:var(--profit);border:2px solid var(--profit-dim)}
+.figure-icon.royal{background:var(--royal);border:2px solid var(--royal-dim)}
+.figure-icon.victim{background:var(--sea);border:2px solid var(--sea-dim)}
+.figure-icon.critic{background:var(--navy);border:2px solid rgba(26,35,50,0.2)}
+.figure-name{
+  font-family:var(--font-display);font-size:11px;font-weight:700;
+  color:var(--text-primary);line-height:1.2;
+}
+.figure-role{
+  font-family:var(--font-body);font-size:11px;color:var(--text-tertiary);
+  line-height:1.2;
+}
+.figure-side{
+  font-family:var(--font-mono);font-size:7.5px;letter-spacing:0.5px;
+  margin-left:auto;padding:2px 6px;border-radius:2px;
+}
+.figure-side.schemer{background:var(--gold-dim);color:#8b6c24}
+.figure-side.hero{background:var(--profit-dim);color:var(--profit)}
+.figure-side.royal{background:var(--royal-dim);color:var(--royal)}
+.figure-side.victim{background:var(--sea-dim);color:var(--sea)}
+.figure-side.critic{background:rgba(26,35,50,0.08);color:var(--navy)}
+/* Rumors */
+.rumor-card{
+  background:var(--bg-card);border:1px solid var(--border-light);
+  border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;
+  box-shadow:var(--shadow-sm);
+}
+.rumor-card:last-child{margin-bottom:0}
+.rumor-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.rumor-source{
+  font-family:var(--font-display);font-size:11px;font-weight:700;
+  color:var(--text-primary);font-style:italic;
+}
+.rumor-reliability{
+  font-family:var(--font-mono);font-size:8.5px;letter-spacing:0.5px;
+  padding:2px 6px;border-radius:2px;
+}
+.rel-true{background:var(--profit-dim);color:var(--profit)}
+.rel-mixed{background:var(--gold-dim);color:#8b6c24}
+.rel-false{background:var(--crimson-dim);color:var(--crimson)}
+.rumor-text{
+  font-family:var(--font-body);font-size:12px;color:var(--text-secondary);
+  line-height:1.45;margin-bottom:4px;font-style:italic;
+}
+.rumor-reality{
+  font-family:var(--font-mono);font-size:8.5px;color:var(--text-tertiary);
+  letter-spacing:0.3px;
+}
+
+/* ── TIMELINE ── */
+.timeline-bar{
+  height:58px;display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:var(--navy);border-top:1px solid rgba(201,168,76,0.2);
+  flex-shrink:0;position:relative;z-index:100;
+}
+.timeline-bar::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold) 15%,var(--gold-bright) 50%,var(--gold) 85%,transparent);
+  opacity:0.4;
+}
+.tl-controls{display:flex;gap:4px;flex-shrink:0}
+.tl-btn{
+  width:34px;height:34px;border:1px solid rgba(201,168,76,0.25);border-radius:var(--radius-sm);
+  background:transparent;color:rgba(240,230,208,0.6);cursor:pointer;
+  font-family:var(--font-mono);font-size:12px;display:flex;align-items:center;
+  justify-content:center;transition:all 0.15s;
+}
+.tl-btn:hover{border-color:var(--gold);color:var(--gold)}
+.tl-btn.active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.tl-speed{display:flex;gap:3px;flex-shrink:0}
+.speed-btn{
+  padding:4px 8px;border:1px solid rgba(201,168,76,0.2);border-radius:3px;
+  background:transparent;color:rgba(240,230,208,0.5);cursor:pointer;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:0.3px;
+  transition:all 0.15s;
+}
+.speed-btn:hover{border-color:var(--gold);color:var(--gold)}
+.speed-btn.active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.tl-date{flex-shrink:0;text-align:center;min-width:140px}
+.tl-date-main{
+  font-family:var(--font-display);font-size:13px;font-weight:600;
+  color:#f0e6d0;letter-spacing:0.5px;
+}
+.tl-date-phase{
+  font-family:var(--font-mono);font-size:9px;color:rgba(240,230,208,0.45);
+  letter-spacing:0.5px;margin-top:1px;
+}
+.tl-slider-wrap{flex:1;display:flex;align-items:center}
+.tl-slider{
+  width:100%;height:4px;-webkit-appearance:none;appearance:none;
+  background:rgba(240,230,208,0.12);border-radius:2px;outline:none;
+  border:1px solid rgba(201,168,76,0.15);cursor:pointer;
+}
+.tl-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--gold);border:2px solid var(--navy);cursor:pointer;
+  box-shadow:0 0 8px rgba(201,168,76,0.4);transition:transform 0.15s;
+}
+.tl-slider::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.tl-slider::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:var(--gold);
+  border:2px solid var(--navy);cursor:pointer;box-shadow:0 0 8px rgba(201,168,76,0.4);
+}
+.tl-range{
+  font-family:var(--font-mono);font-size:9px;color:rgba(240,230,208,0.4);
+  letter-spacing:0.3px;flex-shrink:0;white-space:nowrap;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1200px){
+  .panel-left{width:320px}
+  .panel-right{width:270px}
+}
+@media(max-width:900px){
+  .panel-right{display:none}
+  .panel-left{width:290px}
+}
+@media(max-width:700px){
+  .panel-left{display:none}
+  .header-subtitle,.header-badge{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-logo"><span class="icon">&#x2693;</span> THE SOUTH SEA BUBBLE</div>
+  <div class="header-subtitle">A Chronicle of Greed, Delusion &amp; Ruin</div>
+  <div class="header-ticker">
+    <span class="ticker-label">SSC</span>
+    <span class="ticker-price" id="tickerPrice">&pound;100</span>
+    <span class="ticker-change" id="tickerChange">&mdash;</span>
+  </div>
+  <div class="header-badge">EXCHANGE ALLEY</div>
+  <div class="header-date" id="headerDate">May 1711</div>
+</header>
+
+<!-- MAIN -->
+<main>
+  <!-- LEFT: Event Feed -->
+  <div class="panel-left">
+    <div class="feed-header">
+      <div class="feed-title">DISPATCHES FROM THE EXCHANGE</div>
+      <div class="feed-tabs">
+        <button class="feed-tab active" data-phase="all">All</button>
+        <button class="feed-tab" data-phase="founding">Founding</button>
+        <button class="feed-tab" data-phase="scheme">Scheme</button>
+        <button class="feed-tab" data-phase="mania">Mania</button>
+        <button class="feed-tab" data-phase="crash">Crash</button>
+        <button class="feed-tab" data-phase="reckoning">Reckoning</button>
+      </div>
+    </div>
+    <div class="feed-list" id="feedList"></div>
+  </div>
+
+  <!-- CENTER: Map -->
+  <div class="panel-center">
+    <div id="map"></div>
+    <div class="map-legend">
+      <div class="map-legend-title">MAP KEY</div>
+      <div class="legend-row"><div class="legend-swatch" style="background:var(--gold)"></div>Trade Route</div>
+      <div class="legend-row"><div class="legend-swatch" style="background:var(--crimson);height:3px;border:1px dashed var(--crimson);background:none"></div>Escape Route</div>
+      <div class="legend-row"><div class="legend-swatch" style="background:var(--sea);height:2px"></div>River Thames</div>
+      <div class="legend-row"><div class="legend-circle" style="background:var(--gold)"></div>Financial Event</div>
+      <div class="legend-row"><div class="legend-circle" style="background:var(--sea)"></div>Political Event</div>
+      <div class="legend-row"><div class="legend-circle" style="background:var(--crimson)"></div>Crisis Event</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Metrics -->
+  <div class="panel-right">
+    <div class="metrics-section">
+      <div class="section-title">SOUTH SEA COMPANY STOCK</div>
+      <div class="stock-wrap">
+        <div class="stock-price" id="stockPrice">&pound;100</div>
+        <div class="stock-meta">
+          <div class="stock-change" id="stockChange">&mdash;</div>
+          <div class="stock-label">PER SHARE</div>
+        </div>
+      </div>
+      <div class="sparkline-wrap" id="sparklineWrap">
+        <svg id="sparklineSvg" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <div class="metrics-section">
+      <div class="section-title">SPECULATION FEVER</div>
+      <div class="fever-wrap">
+        <div class="fever-value" id="feverValue">0.0</div>
+        <div class="fever-bar-wrap">
+          <div class="fever-bar"><div class="fever-fill" id="feverFill"></div></div>
+          <div class="fever-label" id="feverLabel">Calm waters</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-section">
+      <div class="section-title">INVESTOR PARTICIPATION</div>
+      <div id="sentimentBars"></div>
+      <div class="sentiment-legend">
+        <span><span class="legend-dot" style="background:var(--gold)"></span>INVESTED</span>
+        <span><span class="legend-dot" style="background:var(--bg-tertiary)"></span>ABSTAINING</span>
+      </div>
+    </div>
+
+    <div class="metrics-section">
+      <div class="section-title">FINANCIAL TOLL</div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+
+    <div class="metrics-section">
+      <div class="section-title">KEY PLAYERS</div>
+      <div class="figures-grid" id="figuresGrid"></div>
+    </div>
+
+    <div class="metrics-section">
+      <div class="section-title">COFFEE HOUSE WHISPERS</div>
+      <div id="rumorFeed"></div>
+    </div>
+  </div>
+</main>
+
+<!-- TIMELINE -->
+<div class="timeline-bar">
+  <div class="tl-controls">
+    <button class="tl-btn" id="btnPrev" title="Previous">&#9666;</button>
+    <button class="tl-btn active" id="btnPlay" title="Play/Pause">&#9654;</button>
+    <button class="tl-btn" id="btnNext" title="Next">&#9656;</button>
+  </div>
+  <div class="tl-speed">
+    <button class="speed-btn active" data-speed="1">1&times;</button>
+    <button class="speed-btn" data-speed="3">3&times;</button>
+    <button class="speed-btn" data-speed="10">10&times;</button>
+  </div>
+  <div class="tl-date">
+    <div class="tl-date-main" id="tlDate">May 1711</div>
+    <div class="tl-date-phase" id="tlPhase">The Founding</div>
+  </div>
+  <div class="tl-slider-wrap">
+    <input type="range" class="tl-slider" id="tlSlider" min="0" max="1" value="0" step="1">
+  </div>
+  <div class="tl-range">1711 &ndash; 1721</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════
+
+const EVENTS = [
+  // ── PHASE 1: THE FOUNDING (1711-1714) ──
+  {
+    date:"May 1711",title:"A Company is Born",
+    desc:"Robert Harley, Chancellor of the Exchequer, drowning in Britain's \u00a39 million war debt from the War of Spanish Succession, hatches a scheme of breathtaking ambition: charter a trading company with exclusive rights to all of South America. The fact that Spain controls these territories and has zero interest in sharing is, apparently, a detail for later.",
+    lat:51.4995,lng:-0.1248,phase:"founding",tags:["politics","finance"],decisive:false,
+    stockPrice:100,fever:0.5,mood:"calm",zoom:10,location:"Westminster"
+  },
+  {
+    date:"September 1711",title:"The Royal Charter",
+    desc:"Queen Anne grants the South Sea Company its royal charter, awarding monopoly trading rights to the Pacific coast of South America. Stock is offered at \u00a3100 par, backed not by trade profits but by government debt certificates. The Crown takes a stake. The City celebrates. The fiction begins.",
+    lat:51.5145,lng:-0.0835,phase:"founding",tags:["politics","royal"],decisive:false,
+    stockPrice:100,fever:0.5,mood:"calm",zoom:13,location:"South Sea House"
+  },
+  {
+    date:"April 1713",title:"The Treaty of Utrecht",
+    desc:"The War of Spanish Succession ends. Britain's grand prize: the Asiento \u2014 the right to supply 4,800 enslaved Africans annually to Spanish colonies, plus exactly one trading ship per year. Politicians celebrate a triumph of diplomacy. The Company's directors study the fine print and grow notably quieter.",
+    lat:52.0907,lng:5.1214,phase:"founding",tags:["politics","trade"],decisive:false,
+    stockPrice:100,fever:1.0,mood:"calm",zoom:6,location:"Utrecht"
+  },
+  {
+    date:"October 1713",title:"The Asiento Reality",
+    desc:"Spain permits exactly one ship per year to its ports, takes 25% of all profits, and reserves the right to inspect everything. King Philip V's officials are uncooperative, suspicious, and frequently hostile. The Company's grand monopoly on South American trade amounts to a trickle. Stock slips below par.",
+    lat:36.5271,lng:-6.2886,phase:"founding",tags:["trade"],decisive:false,
+    stockPrice:76,fever:0.5,mood:"calm",zoom:6,location:"C\u00e1diz"
+  },
+  {
+    date:"1714",title:"A Most Unprofitable Voyage",
+    desc:"The Company's first trading expedition returns from Portobelo with meagre profits, nightmarish logistics, and tales of Spanish obstruction at every turn. Trading with South America, it transpires, is spectacularly unprofitable. But no matter \u2014 the real money was never meant to come from trade.",
+    lat:9.5549,lng:-79.6539,phase:"founding",tags:["trade"],decisive:false,
+    stockPrice:80,fever:0.5,mood:"calm",zoom:4,location:"Portobelo"
+  },
+
+  // ── PHASE 2: THE SCHEME (1719-1720) ──
+  {
+    date:"1719",title:"Blunt's Grand Vision",
+    desc:"John Blunt, the Company's ruthless and charismatic director, conceives a scheme of staggering audacity: the South Sea Company will offer to absorb the entire national debt of Great Britain \u2014 some \u00a331 million. Debt holders will swap their boring government bonds for glamorous South Sea stock. The alchemy of turning debt into dreams begins.",
+    lat:51.5145,lng:-0.0835,phase:"scheme",tags:["finance"],decisive:false,
+    stockPrice:114,fever:1.5,mood:"greed",zoom:13,location:"South Sea House"
+  },
+  {
+    date:"January 1720",title:"The Proposal",
+    desc:"The Company formally proposes to Parliament: let us convert the national debt. We'll pay \u00a37.5 million for the privilege. The logic is beautifully circular \u2014 pay the government with money raised by selling stock, which rises because the government endorses the Company. Nobody notices the circularity. Yet.",
+    lat:51.4995,lng:-0.1248,phase:"scheme",tags:["politics","finance"],decisive:false,
+    stockPrice:128,fever:2.5,mood:"greed",zoom:13,location:"Westminster"
+  },
+  {
+    date:"February 1720",title:"The Bank of England Blinks",
+    desc:"The Bank of England, alarmed at its rival's growing power, launches a counter-bid of \u00a35.5 million. A bidding war erupts between the nation's two greatest financial institutions. The South Sea Company raises its offer to a breathtaking \u00a37.5 million. The Bank withdraws. In hindsight, the Bank's retreat is the wisest decision in British financial history.",
+    lat:51.5140,lng:-0.0885,phase:"scheme",tags:["finance"],decisive:true,
+    stockPrice:175,fever:3.5,mood:"greed",zoom:14,location:"Bank of England"
+  },
+  {
+    date:"March 1720",title:"A Voice in the Wilderness",
+    desc:"Robert Walpole rises in the House of Commons. The scheme, he warns, is 'calculated to enrich the few by the ruin of many.' He is eloquent, prescient, and completely ignored. The bill passes with overwhelming support. MPs who voted yes are later found to have received \u00a31,000 bribes in hidden South Sea stock.",
+    lat:51.4995,lng:-0.1248,phase:"scheme",tags:["politics","scandal"],decisive:false,
+    stockPrice:280,fever:4.0,mood:"greed",zoom:13,location:"Westminster"
+  },
+  {
+    date:"7 April 1720",title:"The South Sea Act",
+    desc:"Parliament passes the South Sea Act. The stock, already climbing on speculation, vaults to \u00a3335. In coffee houses across London, men who have never given a thought to finance begin talking about South Sea stock. A coach-maker in Holborn subscribes for \u00a3500 worth. A contagion has been unleashed.",
+    lat:51.4995,lng:-0.1248,phase:"scheme",tags:["politics","finance"],decisive:true,
+    stockPrice:335,fever:5.0,mood:"greed",zoom:13,location:"Westminster"
+  },
+  {
+    date:"14 April 1720",title:"First Money Subscription",
+    desc:"The Company opens its first subscription at \u00a3300 per share. The entire \u00a32 million allocation is devoured within hours. Crucially, buyers need only put 20% down \u2014 the rest on instalment. This innovation in leveraged speculation will shortly prove catastrophic. The queue stretches from South Sea House into Threadneedle Street.",
+    lat:51.5145,lng:-0.0835,phase:"scheme",tags:["finance","mania"],decisive:false,
+    stockPrice:400,fever:5.5,mood:"greed",zoom:14,location:"South Sea House"
+  },
+
+  // ── PHASE 3: THE MANIA (Apr-Aug 1720) ──
+  {
+    date:"Late April 1720",title:"Exchange Alley Fever",
+    desc:"London's narrow Exchange Alley, barely wide enough for a carriage, becomes the centre of the financial universe. Jonathan's Coffee House overflows into the street. Garraway's Tea House is a makeshift trading floor. Gentlemen, merchants, and servants jostle shoulder to shoulder, united by a single magnificent obsession.",
+    lat:51.5130,lng:-0.0858,phase:"mania",tags:["mania","social"],decisive:false,
+    stockPrice:420,fever:6.0,mood:"greed",zoom:15,location:"Exchange Alley"
+  },
+  {
+    date:"May 1720",title:"Second Money Subscription",
+    desc:"Another subscription at \u00a3400 per share \u2014 massively oversubscribed. The Prince of Wales puts his name down. The Duchess of Marlborough sells in disgust at the madness. 'I cannot bear that some people have ten millions and others are starving,' she declares. She is almost entirely alone in her caution.",
+    lat:51.5145,lng:-0.0835,phase:"mania",tags:["finance","mania","royal"],decisive:false,
+    stockPrice:500,fever:6.5,mood:"greed",zoom:14,location:"South Sea House"
+  },
+  {
+    date:"Mid-May 1720",title:"Bubble Companies Multiply",
+    desc:"Some 190 joint-stock schemes spring up in Exchange Alley, each more fantastical than the last: a company for 'importing jackasses from Spain,' another for 'a wheel of perpetual motion,' and \u2014 most brilliantly \u2014 one for 'carrying on an undertaking of great advantage, but nobody to know what it is.' This last promoter raises \u00a32,000 in five hours, then boards a boat for the Continent. He is never seen again.",
+    lat:51.5130,lng:-0.0858,phase:"mania",tags:["mania","finance","scandal"],decisive:false,
+    stockPrice:550,fever:7.0,mood:"greed",zoom:15,location:"Exchange Alley"
+  },
+  {
+    date:"Late May 1720",title:"Newton Falls",
+    desc:"Sir Isaac Newton, perhaps the greatest intellect of his age, had wisely sold his South Sea holdings earlier for a \u00a37,000 profit. But watching the price climb relentlessly higher, the man who calculated the motions of the heavens cannot resist. He buys back in \u2014 heavily. He will later declare: 'I can calculate the motions of heavenly bodies, but not the madness of people.'",
+    lat:51.5081,lng:-0.0759,phase:"mania",tags:["mania","social"],decisive:true,
+    stockPrice:600,fever:7.5,mood:"greed",zoom:14,location:"Tower Hill"
+  },
+  {
+    date:"June 1720",title:"All of England Speculates",
+    desc:"Stock touches \u00a3800. Servants mortgage their futures. Clergymen neglect their parishes. Widows pledge their jointures. In Exchange Alley, a footman is overheard discussing stock options. A country vicar rides to London expressly to subscribe. The mania has breached every class barrier in English society.",
+    lat:51.5130,lng:-0.0858,phase:"mania",tags:["mania","social"],decisive:false,
+    stockPrice:800,fever:8.5,mood:"greed",zoom:14,location:"Exchange Alley"
+  },
+  {
+    date:"15 June 1720",title:"Third Money Subscription",
+    desc:"The Company raises \u00a35 million at \u00a31,000 per share \u2014 entirely on credit. Buyers put nothing down. The Company is now selling shares at ten times their value of six months ago, to buyers with no money, on the promise that the price will go higher still. The word 'unsustainable' does not yet exist in financial vocabulary.",
+    lat:51.5145,lng:-0.0835,phase:"mania",tags:["finance","mania"],decisive:false,
+    stockPrice:890,fever:9.0,mood:"greed",zoom:14,location:"South Sea House"
+  },
+  {
+    date:"24 June 1720",title:"The Bubble Act",
+    desc:"In a masterwork of cynical self-preservation, the South Sea directors persuade Parliament to pass the Bubble Act, outlawing rival joint-stock companies. The goal: crush competitors and funnel all speculative money into South Sea stock. It is perhaps the most consequential act of financial hubris in English history.",
+    lat:51.4995,lng:-0.1248,phase:"mania",tags:["politics","finance"],decisive:true,
+    stockPrice:900,fever:8.5,mood:"greed",zoom:13,location:"Westminster"
+  },
+  {
+    date:"July 1720",title:"Peak Mania",
+    desc:"Stock approaches \u00a3950. A speculative frenzy grips the nation like a fever dream. Thomas Guy, a shrewd bookseller, quietly sells \u00a354,000 of South Sea stock and will use the proceeds to found Guy's Hospital. He is one of the very few who get out in time. Most will not be so fortunate.",
+    lat:51.5130,lng:-0.0858,phase:"mania",tags:["mania","finance"],decisive:false,
+    stockPrice:950,fever:9.5,mood:"greed",zoom:14,location:"Exchange Alley"
+  },
+  {
+    date:"August 1720",title:"The Summit",
+    desc:"South Sea stock touches \u00a31,050. This is the apex \u2014 the highest point of the greatest financial bubble the world has yet seen. Directors and insiders, who know the edifice is hollow, begin selling their personal holdings with studied nonchalance. John Blunt converts \u00a3183,000 into land. The smart money is leaving the room.",
+    lat:51.5145,lng:-0.0835,phase:"mania",tags:["finance","scandal"],decisive:true,
+    stockPrice:1050,fever:10.0,mood:"peak",zoom:14,location:"South Sea House"
+  },
+
+  // ── PHASE 4: THE CRASH (Aug-Oct 1720) ──
+  {
+    date:"Mid-August 1720",title:"First Cracks Appear",
+    desc:"The Bubble Act, meant to protect the South Sea Company, begins destroying its allies instead. As rival companies are forced to close, their investors liquidate South Sea stock to cover losses. The feedback loop that drove prices up now operates in devastating reverse. The stock slips to \u00a3900.",
+    lat:51.5130,lng:-0.0858,phase:"crash",tags:["crash","finance"],decisive:false,
+    stockPrice:900,fever:8.0,mood:"panic",zoom:14,location:"Exchange Alley"
+  },
+  {
+    date:"Late August 1720",title:"The Slide Begins",
+    desc:"The Company announces share buybacks to prop up the price. It doesn't work. Stock falls to \u00a3800. Leveraged investors face their first margin calls. Some begin selling. Others double down. Hope and denial are indistinguishable at this altitude. The coffee houses grow quieter.",
+    lat:51.5145,lng:-0.0835,phase:"crash",tags:["crash","finance"],decisive:false,
+    stockPrice:800,fever:7.5,mood:"panic",zoom:14,location:"South Sea House"
+  },
+  {
+    date:"Early September 1720",title:"The Sword Blade Breaks",
+    desc:"The Sword Blade Bank, the South Sea Company's personal banker, refuses to honour its notes. It is effectively bankrupt. This is the Lehman Brothers moment of 1720. With no credit available, the entire leveraged structure begins its inevitable, terrible collapse. Stock plunges through \u00a3600.",
+    lat:51.5132,lng:-0.0845,phase:"crash",tags:["crash","finance"],decisive:true,
+    stockPrice:580,fever:9.0,mood:"panic",zoom:15,location:"Birchin Lane"
+  },
+  {
+    date:"Mid-September 1720",title:"Crash",
+    desc:"Panic engulfs Exchange Alley. Stock crashes through \u00a3400. Men who were rich on paper last month are now bankrupt. The same coffee houses that buzzed with greed now echo with despair. Fortunes that took generations to build vanish in days. Some investors, unable to face ruin, take their own lives.",
+    lat:51.5130,lng:-0.0858,phase:"crash",tags:["crash","social"],decisive:true,
+    stockPrice:400,fever:9.5,mood:"panic",zoom:14,location:"Exchange Alley"
+  },
+  {
+    date:"Late September 1720",title:"The Abyss",
+    desc:"Stock hits \u00a3290. The contagion spreads beyond South Sea \u2014 banks fail, businesses collapse, trade freezes. Goldsmith's bank, a pillar of the City, fails. A run on banks sweeps London. England stands at the edge of total financial catastrophe. The entire nation holds its breath.",
+    lat:51.5140,lng:-0.0885,phase:"crash",tags:["crash","finance"],decisive:false,
+    stockPrice:290,fever:9.0,mood:"panic",zoom:14,location:"The City"
+  },
+  {
+    date:"October 1720",title:"Rock Bottom",
+    desc:"Stock crashes to \u00a3150 \u2014 barely above where it began the year. The bubble has fully, spectacularly burst. An estimated \u00a3100 million in paper wealth has evaporated \u2014 more than the entire national income. The nation's fury now turns from greed to vengeance. Someone must pay.",
+    lat:51.5130,lng:-0.0858,phase:"crash",tags:["crash"],decisive:true,
+    stockPrice:150,fever:7.0,mood:"panic",zoom:14,location:"Exchange Alley"
+  },
+  {
+    date:"October 1720",title:"Newton's Reckoning",
+    desc:"Sir Isaac Newton's final accounting reveals losses of \u00a320,000 \u2014 equivalent to decades of his salary as Master of the Mint. The greatest scientist of his age, undone by the simplest of human weaknesses. For the rest of his life, he will forbid anyone to speak the words 'South Sea' in his presence.",
+    lat:51.5081,lng:-0.0759,phase:"crash",tags:["social"],decisive:false,
+    stockPrice:170,fever:6.0,mood:"panic",zoom:14,location:"Tower Hill"
+  },
+
+  // ── PHASE 5: THE RECKONING (Dec 1720 - 1721) ──
+  {
+    date:"December 1720",title:"Parliament Recalled",
+    desc:"Parliament reconvenes in an atmosphere of barely contained fury. MPs who championed the scheme now demand investigations. The Committee of Secrecy is formed, led by Thomas Brodrick, to investigate exactly how the nation was swindled. The directors are summoned. The mood is vengeful.",
+    lat:51.4995,lng:-0.1248,phase:"reckoning",tags:["politics"],decisive:false,
+    stockPrice:124,fever:4.0,mood:"reckoning",zoom:13,location:"Westminster"
+  },
+  {
+    date:"January 1721",title:"The Cashier Vanishes",
+    desc:"Robert Knight, the Company Cashier and keeper of the secret ledger documenting every bribe, every hidden share deal, every corrupt payment to politicians \u2014 flees London under cover of darkness. He reaches Dover, then Calais, then Brussels. His escape is suspiciously convenient for many powerful people who would rather not have their names read aloud in Parliament.",
+    lat:50.9513,lng:1.8587,phase:"reckoning",tags:["scandal"],decisive:true,
+    stockPrice:130,fever:5.0,mood:"reckoning",zoom:8,location:"Calais"
+  },
+  {
+    date:"February 1721",title:"The Secret Books",
+    desc:"The Committee of Secrecy examines the Company's remaining accounts and uncovers corruption beyond imagination. Secret stock was gifted to ministers, MPs, and even the King's mistress. The Chancellor of the Exchequer, John Aislabie, received \u00a3794,451 in bribes. The scandal reaches into the very heart of government.",
+    lat:51.4995,lng:-0.1248,phase:"reckoning",tags:["politics","scandal"],decisive:false,
+    stockPrice:125,fever:4.5,mood:"reckoning",zoom:13,location:"Westminster"
+  },
+  {
+    date:"March 1721",title:"Walpole's Rescue",
+    desc:"Robert Walpole, the man who warned everyone, now engineers the rescue. He arranges for the Bank of England and the East India Company to absorb portions of South Sea stock, spreading the losses across the financial system. It is not elegant, but it prevents total economic collapse. Walpole is hailed as the saviour of British credit.",
+    lat:51.5140,lng:-0.0885,phase:"reckoning",tags:["politics","finance"],decisive:true,
+    stockPrice:140,fever:3.0,mood:"reckoning",zoom:14,location:"Bank of England"
+  },
+  {
+    date:"March 1721",title:"Directors Punished",
+    desc:"Parliament confiscates the personal estates of 33 South Sea directors. Their combined wealth of \u00a32 million is redistributed to suffering shareholders. John Blunt, the architect of it all, sees his fortune of \u00a3183,000 reduced to a pension of \u00a31,000. He will live out his remaining days in quiet obscurity, a broken man.",
+    lat:51.5145,lng:-0.0835,phase:"reckoning",tags:["politics","scandal"],decisive:false,
+    stockPrice:135,fever:2.5,mood:"reckoning",zoom:14,location:"South Sea House"
+  },
+  {
+    date:"April 1721",title:"The Tower Awaits",
+    desc:"John Aislabie, Chancellor of the Exchequer, is expelled from Parliament and imprisoned in the Tower of London. James Craggs the Elder, Postmaster General, dies before trial \u2014 possibly by his own hand. His son, Secretary of State James Craggs the Younger, dies of smallpox during the investigation. The scandal claims lives beyond mere fortunes.",
+    lat:51.5081,lng:-0.0759,phase:"reckoning",tags:["politics","scandal"],decisive:false,
+    stockPrice:130,fever:2.0,mood:"reckoning",zoom:14,location:"Tower of London"
+  },
+  {
+    date:"April 1721",title:"The First Prime Minister",
+    desc:"Robert Walpole, having navigated the crisis with ruthless political skill, rises to become First Lord of the Treasury \u2014 effectively Britain's first Prime Minister, though the title won't be official for decades. His power will last twenty years. From the ashes of the greatest financial catastrophe in British history, a new political order is born.",
+    lat:51.4995,lng:-0.1248,phase:"reckoning",tags:["politics"],decisive:true,
+    stockPrice:135,fever:1.5,mood:"reckoning",zoom:13,location:"Westminster"
+  },
+  {
+    date:"1721",title:"A Legacy in Regulation",
+    desc:"The South Sea Bubble transforms British finance forever. The Bubble Act will remain law until 1825, restricting joint-stock companies. Modern financial regulation, investor protection, and corporate governance trace their origins to this moment. The Company itself limps on until 1853, never again attempting to trade with South America. Newton's lament echoes through the centuries: you cannot calculate the madness of people.",
+    lat:51.5145,lng:-0.0835,phase:"reckoning",tags:["finance","politics"],decisive:false,
+    stockPrice:130,fever:0.5,mood:"calm",zoom:10,location:"South Sea House"
+  }
+];
+
+const KEY_FIGURES = [
+  {name:"John Blunt",role:"Company Director, Architect of the Scheme",side:"schemer",initial:"B"},
+  {name:"Robert Knight",role:"Company Cashier, Keeper of the Secret Books",side:"schemer",initial:"K"},
+  {name:"Robert Harley",role:"Earl of Oxford, Founder & Politician",side:"schemer",initial:"H"},
+  {name:"King George I",role:"Monarch & Company Governor",side:"royal",initial:"G"},
+  {name:"Sir Isaac Newton",role:"Master of the Mint, Reluctant Speculator",side:"victim",initial:"N"},
+  {name:"Robert Walpole",role:"MP, Cassandra, & Future Prime Minister",side:"hero",initial:"W"},
+  {name:"Thomas Guy",role:"Bookseller & Shrewd Investor",side:"hero",initial:"T"},
+  {name:"John Aislabie",role:"Chancellor of the Exchequer, Corrupt",side:"schemer",initial:"A"},
+  {name:"Jonathan Swift",role:"Satirist & Critic of the Bubble",side:"critic",initial:"S"},
+  {name:"James Craggs",role:"Secretary of State, Implicated",side:"schemer",initial:"C"}
+];
+
+const PHASE_NAMES = {
+  founding:"The Founding",
+  scheme:"The Great Scheme",
+  mania:"The Mania",
+  crash:"The Crash",
+  reckoning:"The Reckoning"
+};
+
+// ── Investor Participation per event (aristocracy, merchants, gentry, common) ──
+function getParticipation(idx){
+  const ev = EVENTS[idx];
+  const profiles = {
+    calm:[8,12,3,0],
+    greed_low:[20,35,15,5],
+    greed_mid:[50,65,40,20],
+    greed_high:[80,90,75,55],
+    peak:[95,95,90,80],
+    panic_high:[75,70,55,35],
+    panic_low:[40,30,20,10],
+    reckoning:[15,10,5,2]
+  };
+  if(ev.mood==='calm') return profiles.calm;
+  if(ev.mood==='reckoning') return ev.fever>3?profiles.panic_low:profiles.reckoning;
+  if(ev.mood==='peak') return profiles.peak;
+  if(ev.mood==='panic') return ev.fever>=9?profiles.panic_high:ev.fever>=7?profiles.panic_low:profiles.reckoning;
+  // greed
+  if(ev.fever<=3) return profiles.greed_low;
+  if(ev.fever<=6) return profiles.greed_mid;
+  return profiles.greed_high;
+}
+
+function getStats(idx){
+  const ev = EVENTS[idx];
+  const price = ev.stockPrice;
+  // Compute financial damage
+  if(idx<=10) return {ruined:0,lostM:0,bubbles:idx>=5?Math.min(idx-4,20):0};
+  if(idx<=14) return {ruined:0,lostM:0,bubbles:Math.min(20+(idx-11)*30,120)};
+  if(idx<=20) return {ruined:0,lostM:0,bubbles:Math.min(120+(idx-14)*15,190)};
+  if(idx<=22) return {ruined:Math.round((21-idx)*-500+1000),lostM:Math.round((1050-price)*0.1),bubbles:170-((idx-20)*20)};
+  if(idx<=27) return {ruined:Math.min(500+(27-idx)*-1200+9000,10000),lostM:Math.min(Math.round((1050-price)*0.12),100),bubbles:Math.max(190-(idx-20)*25,0)};
+  return {ruined:10000,lostM:100,bubbles:0};
+}
+
+// ── Coffee House Rumors ──
+const RUMORS = [
+  {date:2,source:"Jonathan's Coffee House",text:"The Company's monopoly on South American trade shall make every subscriber richer than Croesus himself. A gentleman of quality declares the stock shall reach \u00a3500 within the year.",reliability:"FALSE",reality:"Trade profits were negligible; the real scheme was debt conversion."},
+  {date:7,source:"Garraway's Tea House",text:"It is whispered that the King himself has subscribed handsomely. If His Majesty trusts the venture, what further endorsement could any prudent man require?",reliability:"MIXED",reality:"George I was Company Governor, but his involvement was political, not financial."},
+  {date:11,source:"Exchange Alley",text:"A gentleman on 'Change swears the stock shall touch \u00a32,000 by Christmas. He has mortgaged his country estate to subscribe. His wife is said to be distraught.",reliability:"FALSE",reality:"The stock would be at \u00a3124 by Christmas."},
+  {date:14,source:"Lloyd's Coffee House",text:"My maid has pledged her life savings. The curate of St Mary's has neglected his parish entirely. Even the fishwives at Billingsgate discuss options and subscriptions!",reliability:"TRUE",reality:"The mania genuinely crossed all social classes by May 1720."},
+  {date:17,source:"Exchange Alley",text:"A company has opened subscriptions for 'an undertaking of great advantage, but nobody to know what it is.' Capital required: \u00a3500,000. The projector raised \u00a32,000 in five hours, then vanished aboard a packet boat to Calais.",reliability:"TRUE",reality:"This actually happened. It remains the most brazen confidence trick of the era."},
+  {date:21,source:"Garraway's Tea House",text:"Certain directors have been observed selling their personal holdings with uncommon haste. Mr Blunt is said to be converting his stock into land. Make of this what you will.",reliability:"TRUE",reality:"Insider selling accelerated in August. Blunt converted \u00a3183,000 to property."},
+  {date:24,source:"Jonathan's Coffee House",text:"The Sword Blade bankers are refusing to honour their notes! A gentleman presented a bill for \u00a3500 and was turned away. The bank is shut. God help us all.",reliability:"TRUE",reality:"The Sword Blade Bank's collapse triggered the final catastrophic phase."},
+  {date:27,source:"A broadsheet in Cornhill",text:"Sir Isaac Newton, who unravelled the very laws of the cosmos, has lost \u00a320,000 in South Sea stock. If the wisest man in England cannot reckon these numbers, what hope have the rest of us?",reliability:"TRUE",reality:"Newton's losses were indeed approximately \u00a320,000 \u2014 a fortune."}
+];
+
+// ── Cities ──
+const CITIES = [
+  {name:"LONDON",lat:51.512,lng:-0.09,major:true},
+  {name:"AMSTERDAM",lat:52.37,lng:4.90,major:false},
+  {name:"PARIS",lat:48.86,lng:2.35,major:false},
+  {name:"MADRID",lat:40.42,lng:-3.70,major:false},
+  {name:"LISBON",lat:38.72,lng:-9.14,major:false},
+  {name:"EDINBURGH",lat:55.95,lng:-3.19,major:false},
+  {name:"DUBLIN",lat:53.35,lng:-6.26,major:false},
+  {name:"BRUSSELS",lat:50.85,lng:4.35,major:false},
+  {name:"CADIZ",lat:36.53,lng:-6.29,major:false},
+  {name:"UTRECHT",lat:52.09,lng:5.12,major:false},
+  {name:"CALAIS",lat:50.95,lng:1.86,major:false}
+];
+
+// ── Geographic labels ──
+const GEO_LABELS = [
+  {name:"ATLANTIC OCEAN",lat:38,lng:-28,type:"water"},
+  {name:"ENGLISH CHANNEL",lat:50.0,lng:-1.5,type:"water"},
+  {name:"NORTH SEA",lat:56,lng:3,type:"water"},
+  {name:"CARIBBEAN SEA",lat:16,lng:-72,type:"water"},
+  {name:"MEDITERRANEAN",lat:38,lng:8,type:"water"},
+  {name:"BAY OF BISCAY",lat:45,lng:-5,type:"water"},
+  {name:"ENGLAND",lat:53,lng:-1.5,type:"region"},
+  {name:"FRANCE",lat:47,lng:2.5,type:"region"},
+  {name:"SPAIN",lat:40,lng:-3,type:"region"},
+  {name:"HOLY ROMAN EMPIRE",lat:50,lng:10,type:"region"}
+];
+
+// ── Rivers ──
+const RIVERS = [
+  {name:'Thames',coords:[[51.395,-0.74],[51.44,-0.56],[51.48,-0.35],[51.50,-0.18],[51.508,-0.12],[51.51,-0.07],[51.507,-0.02],[51.50,0.05],[51.48,0.15],[51.47,0.22],[51.49,0.35]]}
+];
+
+// ── Trade Routes ──
+const TRADE_ROUTES = [
+  {name:"London to Portobelo",type:"trade",
+   path:[[51.51,-0.09],[50.0,-5.0],[43.0,-10.0],[38.72,-9.14],[36.53,-6.29],[28.1,-15.4],[18.0,-65.0],[9.55,-79.65]]},
+  {name:"Knight's Escape",type:"escape",start:29,
+   path:[[51.51,-0.09],[51.13,1.31],[50.95,1.86],[50.85,4.35]]}
+];
+
+// ── Figure Tracking ──
+const FIGURE_TRACKS = {
+  blunt:{
+    label:'Blunt',side:'schemer',role:'Director & Schemer',
+    positions:[[0,4,51.5145,-0.0835],[5,11,51.5145,-0.0835],[12,20,51.513,-0.0858],[21,27,51.5145,-0.0835],[28,32,51.5081,-0.0759],[33,35,51.51,-0.10]]
+  },
+  knight:{
+    label:'Knight',side:'schemer',role:'Company Cashier',
+    positions:[[0,20,51.5145,-0.0835],[21,28,51.5145,-0.0835],[29,29,50.9513,1.8587],[30,35,50.85,4.35]]
+  },
+  newton:{
+    label:'Newton',side:'victim',role:'Master of the Mint',
+    positions:[[0,14,51.5081,-0.0759],[15,20,51.513,-0.0858],[21,27,51.5081,-0.0759],[28,35,51.5081,-0.0759]]
+  },
+  walpole:{
+    label:'Walpole',side:'hero',role:'MP & Future PM',
+    positions:[[0,8,51.4995,-0.1248],[9,19,52.62,0.49],[20,28,51.4995,-0.1248],[29,35,51.4995,-0.1248]]
+  },
+  george:{
+    label:'George I',side:'royal',role:'King',
+    positions:[[0,2,51.4995,-0.1248],[3,8,51.4995,-0.1248],[9,19,52.37,9.73],[20,35,51.4995,-0.1248]]
+  },
+  guy:{
+    label:'Guy',side:'hero',role:'Shrewd Investor',
+    positions:[[5,14,51.513,-0.0858],[15,19,51.513,-0.0858],[20,35,51.51,-0.10]]
+  }
+};
+
+// ── Figure SVGs (coin medallions) ──
+function figureSVG(initial, bgColor){
+  return `<svg width="44" height="44" viewBox="0 0 44 44">
+<circle cx="22" cy="22" r="20" fill="${bgColor}"/>
+<circle cx="22" cy="22" r="20" fill="none" stroke="#c9a84c" stroke-width="2"/>
+<circle cx="22" cy="22" r="17.5" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.3"/>
+<text x="22" y="27" text-anchor="middle" font-family="'Playfair Display',serif" font-size="18" font-weight="700" fill="#c9a84c">${initial}</text>
+</svg>`;
+}
+
+const FIGURE_SVGS = {
+  blunt: figureSVG('B','#6b4c11'),
+  knight: figureSVG('K','#6b4c11'),
+  newton: figureSVG('N','#1e4060'),
+  walpole: figureSVG('W','#14532d'),
+  george: figureSVG('G','#4c1d95'),
+  guy: figureSVG('T','#14532d')
+};
+
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+const state = {
+  currentIndex: 0,
+  playing: true,
+  speed: 1,
+  activePhase: 'all',
+  markers: [],
+  routeLines: [],
+  figureMarkers: {},
+  routeTrail: null,
+  bubbleZone: null,
+  map: null,
+  timer: null
+};
+
+// ════════════════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════════════════
+function getMarkerColor(ev){
+  if(ev.mood==='panic'||ev.mood==='peak')return'var(--crimson)';
+  if(ev.tags.includes('finance'))return'#b8860b';
+  if(ev.tags.includes('politics'))return'#1e6091';
+  if(ev.tags.includes('scandal'))return'#991b1b';
+  if(ev.tags.includes('mania'))return'#b45309';
+  if(ev.tags.includes('trade'))return'#166534';
+  return'#6b7280';
+}
+function getMarkerColorRaw(ev){
+  if(ev.mood==='panic'||ev.mood==='peak')return'#b91c1c';
+  if(ev.tags.includes('finance'))return'#b8860b';
+  if(ev.tags.includes('politics'))return'#1e6091';
+  if(ev.tags.includes('scandal'))return'#991b1b';
+  if(ev.tags.includes('mania'))return'#b45309';
+  if(ev.tags.includes('trade'))return'#166534';
+  return'#6b7280';
+}
+function numFormat(n){return n.toLocaleString()}
+
+// ════════════════════════════════════════════════════
+//  MAP
+// ════════════════════════════════════════════════════
+function initMap(){
+  state.map=L.map('map',{
+    center:[48,-10],zoom:4,zoomControl:true,
+    attributionControl:false,minZoom:3,maxZoom:16
+  });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{
+    subdomains:'abcd',maxZoom:19
+  }).addTo(state.map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{
+    opacity:0.15,maxZoom:13
+  }).addTo(state.map);
+
+  // Rivers
+  RIVERS.forEach(r=>{
+    L.polyline(r.coords,{
+      color:'#5b8cbf',weight:2,opacity:0.4,
+      smoothFactor:2,className:'river-line'
+    }).addTo(state.map);
+  });
+
+  // Trade routes (permanent, subtle)
+  TRADE_ROUTES.forEach(tr=>{
+    if(tr.type==='trade'){
+      L.polyline(tr.path,{
+        color:'#c9a84c',weight:1.5,opacity:0.2,
+        dashArray:'8 6',smoothFactor:2,interactive:false
+      }).addTo(state.map);
+    }
+  });
+
+  // Geographic labels
+  GEO_LABELS.forEach(g=>{
+    const icon=L.divIcon({
+      className:'geo-label '+g.type,
+      html:g.name,iconSize:[0,0],iconAnchor:[-4,6]
+    });
+    L.marker([g.lat,g.lng],{icon,interactive:false}).addTo(state.map);
+  });
+
+  // City labels
+  CITIES.forEach(c=>{
+    const icon=L.divIcon({
+      className:'city-label'+(c.major?' major':''),
+      html:c.name,iconSize:[0,0],iconAnchor:[-6,6]
+    });
+    L.marker([c.lat,c.lng],{icon,interactive:false}).addTo(state.map);
+  });
+}
+
+function createMarker(ev,isLatest){
+  const color=getMarkerColorRaw(ev);
+  const isDecisive=ev.decisive;
+  const size=isLatest?22:isDecisive?14:10;
+  const r=size/2;
+  let inner='';
+  if(isLatest){
+    inner=`<circle cx="${r}" cy="${r}" r="${r-1}" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="1"/>
+    <circle cx="${r}" cy="${r}" r="${r-4}" fill="${color}" fill-opacity="0.9" stroke="#faf7f0" stroke-width="1.5"/>
+    <circle cx="${r}" cy="${r}" r="${r-7}" fill="#faf7f0" fill-opacity="0.9"/>`;
+  }else if(isDecisive){
+    inner=`<circle cx="${r}" cy="${r}" r="${r-1}" fill="${color}" fill-opacity="0.15" stroke="${color}" stroke-width="1" opacity="0.5"/>
+    <circle cx="${r}" cy="${r}" r="${r-3}" fill="${color}" fill-opacity="0.85"/>`;
+  }else{
+    inner=`<circle cx="${r}" cy="${r}" r="${r-1}" fill="${color}" fill-opacity="0.75" stroke="${color}" stroke-width="0.8" stroke-opacity="0.3"/>`;
+  }
+  const svg=`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="${isLatest?'marker-pulse':''}">${inner}</svg>`;
+  const icon=L.divIcon({html:svg,className:'',iconSize:[size,size],iconAnchor:[r,r]});
+  const marker=L.marker([ev.lat,ev.lng],{icon}).addTo(state.map);
+  marker.bindPopup(`<b>${ev.title}</b><br><span style="font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary)">${ev.date} &mdash; ${ev.location}</span><br>${ev.desc.substring(0,160)}...`);
+  return marker;
+}
+
+function renderMapMarkers(index){
+  state.markers.forEach(m=>state.map.removeLayer(m));
+  state.markers=[];
+  const start=Math.max(0,index-14);
+  for(let i=start;i<=index;i++){
+    state.markers.push(createMarker(EVENTS[i],i===index));
+  }
+}
+
+function renderRouteTrail(index){
+  if(state.routeTrail){state.map.removeLayer(state.routeTrail);state.routeTrail=null}
+  if(index<1)return;
+  const coords=[];
+  for(let i=0;i<=index;i++){
+    const ev=EVENTS[i];
+    const last=coords[coords.length-1];
+    if(!last||Math.abs(last[0]-ev.lat)>0.005||Math.abs(last[1]-ev.lng)>0.005){
+      coords.push([ev.lat,ev.lng]);
+    }
+  }
+  if(coords.length<2)return;
+  state.routeTrail=L.layerGroup([
+    L.polyline(coords,{color:'#c9a84c',weight:6,opacity:0.08,smoothFactor:2,interactive:false}),
+    L.polyline(coords,{color:'#c9a84c',weight:2,opacity:0.45,smoothFactor:2,interactive:false})
+  ]).addTo(state.map);
+}
+
+function renderEscapeRoute(index){
+  state.routeLines.forEach(l=>state.map.removeLayer(l));
+  state.routeLines=[];
+  if(index>=29){
+    const escape=TRADE_ROUTES.find(t=>t.type==='escape');
+    if(escape){
+      const glow=L.polyline(escape.path,{
+        color:'#b91c1c',weight:5,opacity:0.1,smoothFactor:1.5,interactive:false
+      }).addTo(state.map);
+      const line=L.polyline(escape.path,{
+        color:'#b91c1c',weight:2.5,opacity:0.6,
+        dashArray:'8 5',className:'trade-line'
+      }).addTo(state.map);
+      line.bindPopup("<b>Knight's Escape Route</b><br><span style='font-family:var(--font-mono);font-size:10px'>London \u2192 Dover \u2192 Calais \u2192 Brussels</span>");
+      state.routeLines.push(glow,line);
+    }
+  }
+}
+
+function renderBubbleZone(index){
+  if(state.bubbleZone){state.map.removeLayer(state.bubbleZone);state.bubbleZone=null}
+  const ev=EVENTS[index];
+  if(ev.fever<3)return;
+  const intensity=ev.fever/10;
+  const isGreen=ev.mood==='greed'||ev.mood==='peak';
+  const color=isGreen?'#c9a84c':(ev.mood==='panic'?'#b91c1c':'#6b7280');
+  const baseR=ev.zoom>=13?800:2000;
+  state.bubbleZone=L.layerGroup([
+    L.circle([51.513,-0.085],{
+      radius:baseR*3*intensity,color:color,weight:0,
+      fillColor:color,fillOpacity:0.03+intensity*0.03,
+      interactive:false
+    }),
+    L.circle([51.513,-0.085],{
+      radius:baseR*1.5*intensity,color:color,weight:1.5,opacity:0.2+intensity*0.3,
+      fillColor:color,fillOpacity:0.04+intensity*0.05,
+      dashArray:'6 4',className:'bubble-zone-circle',
+      interactive:false
+    }),
+    L.circle([51.513,-0.085],{
+      radius:baseR*0.5*intensity,color:'#d4a017',weight:1,opacity:0.15+intensity*0.3,
+      fillColor:'#d4a017',fillOpacity:0.02+intensity*0.04,
+      interactive:false
+    })
+  ]).addTo(state.map);
+}
+
+function flyToEvent(index){
+  const ev=EVENTS[index];
+  state.map.flyTo([ev.lat,ev.lng],ev.zoom,{duration:1.2,easeLinearity:0.25});
+}
+
+// ════════════════════════════════════════════════════
+//  FIGURE MARKERS
+// ════════════════════════════════════════════════════
+function getFigurePos(track,idx){
+  for(const p of track.positions){
+    if(idx>=p[0]&&idx<=p[1])return[p[2],p[3]];
+  }
+  return null;
+}
+
+function renderFigurePositions(index){
+  for(const[key,fig]of Object.entries(FIGURE_TRACKS)){
+    const pos=getFigurePos(fig,index);
+    if(pos){
+      if(state.figureMarkers[key]){
+        state.figureMarkers[key].setLatLng(pos);
+      }else{
+        const html=`<div class="figure-marker ${fig.side}">
+          <div class="figure-marker-coin">${FIGURE_SVGS[key]}</div>
+          <div class="figure-marker-label">${fig.label.toUpperCase()}</div>
+        </div>`;
+        const icon=L.divIcon({
+          html,className:'figure-marker-wrapper',
+          iconSize:[56,62],iconAnchor:[28,22]
+        });
+        const marker=L.marker(pos,{icon,zIndexOffset:1000}).addTo(state.map);
+        marker.bindPopup(`<b>${fig.label}</b><br><span style="font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary)">${fig.role}</span>`);
+        state.figureMarkers[key]=marker;
+      }
+    }else{
+      if(state.figureMarkers[key]){
+        state.map.removeLayer(state.figureMarkers[key]);
+        delete state.figureMarkers[key];
+      }
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  RENDERERS
+// ════════════════════════════════════════════════════
+function renderEventFeed(index){
+  const list=document.getElementById('feedList');
+  const filtered=EVENTS.map((ev,i)=>({...ev,i})).filter(ev=>
+    state.activePhase==='all'||ev.phase===state.activePhase
+  );
+  const visible=filtered.filter(f=>f.i<=index).slice(-15).reverse();
+
+  list.innerHTML=visible.map((ev,vi)=>{
+    const isActive=ev.i===index;
+    const delay=vi*0.04;
+    return`<div class="event-card${isActive?' active':''}${ev.decisive?' decisive':''}"
+      onclick="jumpTo(${ev.i})" style="animation-delay:${delay}s">
+      <div class="event-date">${ev.date} &mdash; ${ev.location}</div>
+      <div class="event-title">${ev.title}</div>
+      <div class="event-desc">${ev.desc}</div>
+      <div class="event-tags">${ev.tags.map(t=>`<span class="tag tag-${t}">${t.toUpperCase()}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderStockPrice(index){
+  const ev=EVENTS[index];
+  const price=ev.stockPrice;
+  const prev=index>0?EVENTS[index-1].stockPrice:100;
+  const change=price-100;
+  const pct=((price-100)/100*100).toFixed(0);
+  const dir=price>prev?'\u25B2':price<prev?'\u25BC':'\u25AC';
+  const isUp=price>=prev;
+  const color=ev.mood==='panic'||ev.mood==='reckoning'?'var(--crimson)':
+    price>200?'var(--profit)':'var(--text-primary)';
+
+  document.getElementById('stockPrice').textContent='\u00A3'+numFormat(price);
+  document.getElementById('stockPrice').style.color=color;
+  document.getElementById('stockChange').textContent=`${dir} ${change>=0?'+':''}${numFormat(change)} (${change>=0?'+':''}${pct}%)`;
+  document.getElementById('stockChange').style.color=color;
+  document.getElementById('tickerPrice').textContent='\u00A3'+numFormat(price);
+  document.getElementById('tickerPrice').style.color=ev.mood==='panic'?'#fca5a5':
+    ev.mood==='greed'||ev.mood==='peak'?'#86efac':'rgba(240,230,208,0.8)';
+  document.getElementById('tickerChange').textContent=`${dir}${change>=0?'+':''}${pct}%`;
+  document.getElementById('tickerChange').style.color=document.getElementById('tickerPrice').style.color;
+
+  // Sparkline
+  renderSparkline(index);
+}
+
+function renderSparkline(index){
+  const svg=document.getElementById('sparklineSvg');
+  const w=svg.parentElement.clientWidth||280;
+  const h=60;
+  const prices=EVENTS.slice(0,index+1).map(e=>e.stockPrice);
+  if(prices.length<2){svg.innerHTML='';return}
+
+  const maxP=Math.max(...prices,200);
+  const minP=Math.min(...prices,50);
+  const range=maxP-minP||1;
+
+  const points=prices.map((p,i)=>{
+    const x=(i/(EVENTS.length-1))*w;
+    const y=h-((p-minP)/range)*(h-8)-4;
+    return`${x},${y}`;
+  });
+
+  const lastEv=EVENTS[index];
+  const gradColor=lastEv.mood==='panic'?'185,28,28':'22,101,52';
+  const lineColor=lastEv.mood==='panic'?'#b91c1c':'#166534';
+
+  svg.innerHTML=`
+    <defs>
+      <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(${gradColor},0.2)"/>
+        <stop offset="100%" stop-color="rgba(${gradColor},0.02)"/>
+      </linearGradient>
+    </defs>
+    <polygon points="${points[0].split(',')[0]},${h} ${points.join(' ')} ${points[points.length-1].split(',')[0]},${h}"
+      fill="url(#sg)"/>
+    <polyline points="${points.join(' ')}" fill="none" stroke="${lineColor}" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="${points[points.length-1].split(',')[0]}" cy="${points[points.length-1].split(',')[1]}"
+      r="3" fill="${lineColor}" stroke="#faf7f0" stroke-width="1.5"/>
+    <text x="${w-4}" y="12" text-anchor="end" font-family="'DM Mono',monospace" font-size="9" fill="rgba(26,35,50,0.3)">\u00a3${maxP}</text>
+    <text x="${w-4}" y="${h-2}" text-anchor="end" font-family="'DM Mono',monospace" font-size="9" fill="rgba(26,35,50,0.3)">\u00a3${minP}</text>
+  `;
+}
+
+function renderFever(ev){
+  const val=ev.fever;
+  document.getElementById('feverValue').textContent=val.toFixed(1);
+  const fill=document.getElementById('feverFill');
+  fill.style.width=`${val*10}%`;
+  let color,label;
+  if(ev.mood==='panic'){
+    color='var(--crimson)';
+    const labels={10:'Total panic',9:'Widespread panic',8:'Market panic',7:'Fear spreading',6:'Anxiety rising'};
+    label=labels[Math.round(val)]||'Fear in the air';
+  }else if(ev.mood==='peak'){
+    color='var(--crimson)';label='Maximum euphoria';
+  }else if(ev.mood==='greed'){
+    color=val>=7?'var(--amber)':val>=4?'var(--gold)':'var(--profit)';
+    const labels={10:'Maximum euphoria',9:'Irrational exuberance',8:'Rampant speculation',7:'Speculative fever',6:'Growing enthusiasm',5:'Rising confidence',4:'Quickening interest',3:'Cautious optimism',2:'Stirrings of interest',1:'Quiet anticipation'};
+    label=labels[Math.round(val)]||'Calm waters';
+  }else{
+    color=val>=3?'var(--text-tertiary)':'var(--profit)';
+    const labels={5:'Lingering tension',4:'Recriminations',3:'Bitter aftermath',2:'Slow recovery',1:'Quiet reflection'};
+    label=labels[Math.round(val)]||'Calm waters';
+  }
+  fill.style.background=color;
+  document.getElementById('feverValue').style.color=color;
+  document.getElementById('feverLabel').textContent=label;
+}
+
+function renderSentiment(index){
+  const [ar,me,ge,co]=getParticipation(index);
+  const ev=EVENTS[index];
+  const color=ev.mood==='panic'?'var(--crimson)':ev.mood==='reckoning'?'var(--text-tertiary)':'var(--gold)';
+  const rows=[
+    {name:'Aristocracy & Court',val:ar},
+    {name:'Merchants & Bankers',val:me},
+    {name:'Gentry & Professionals',val:ge},
+    {name:'Common People',val:co}
+  ];
+  document.getElementById('sentimentBars').innerHTML=rows.map(r=>
+    `<div class="sentiment-row">
+      <div class="sentiment-name"><span>${r.name}</span><span>${r.val}%</span></div>
+      <div class="sentiment-bar">
+        <div class="sent-invested" style="width:${r.val}%;background:${color}"></div>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderStats(index){
+  const ev=EVENTS[index];
+  const stats=getStats(index);
+  const priceColor=ev.mood==='panic'||ev.mood==='reckoning'?'color:var(--crimson)':'';
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-item"><div class="stat-value" style="${priceColor}">\u00a3${numFormat(ev.stockPrice)}</div><div class="stat-label">SHARE PRICE</div></div>
+    <div class="stat-item"><div class="stat-value">${numFormat(stats.ruined)}</div><div class="stat-label">INVESTORS RUINED</div></div>
+    <div class="stat-item"><div class="stat-value">\u00a3${stats.lostM}M</div><div class="stat-label">WEALTH DESTROYED</div></div>
+    <div class="stat-item"><div class="stat-value">${stats.bubbles}</div><div class="stat-label">BUBBLE COMPANIES</div></div>
+  `;
+}
+
+function renderFigures(){
+  document.getElementById('figuresGrid').innerHTML=KEY_FIGURES.map(f=>`
+    <div class="figure-row">
+      <div class="figure-icon ${f.side}">${f.initial}</div>
+      <div>
+        <div class="figure-name">${f.name}</div>
+        <div class="figure-role">${f.role}</div>
+      </div>
+      <div class="figure-side ${f.side}">${f.side.toUpperCase()}</div>
+    </div>
+  `).join('');
+}
+
+function renderRumors(index){
+  const relevant=RUMORS.filter(r=>r.date<=index).slice(-3).reverse();
+  document.getElementById('rumorFeed').innerHTML=relevant.map(r=>{
+    const relClass=r.reliability==='TRUE'?'rel-true':r.reliability==='MIXED'?'rel-mixed':'rel-false';
+    return`<div class="rumor-card">
+      <div class="rumor-header">
+        <div class="rumor-source">${r.source}</div>
+        <div class="rumor-reliability ${relClass}">${r.reliability}</div>
+      </div>
+      <div class="rumor-text">"${r.text}"</div>
+      <div class="rumor-reality">\u21b3 ${r.reality}</div>
+    </div>`;
+  }).join('')||'<div style="font-family:var(--font-body);font-size:12.5px;color:var(--text-tertiary);font-style:italic">No whispers from the coffee houses yet...</div>';
+}
+
+function renderTimeline(index){
+  const ev=EVENTS[index];
+  document.getElementById('tlDate').textContent=ev.date;
+  document.getElementById('tlPhase').textContent=PHASE_NAMES[ev.phase]||ev.phase;
+  document.getElementById('headerDate').textContent=ev.date;
+  const slider=document.getElementById('tlSlider');
+  slider.max=EVENTS.length-1;
+  slider.value=index;
+}
+
+// ════════════════════════════════════════════════════
+//  MASTER UPDATE
+// ════════════════════════════════════════════════════
+function updateView(index){
+  index=Math.max(0,Math.min(index,EVENTS.length-1));
+  state.currentIndex=index;
+  const ev=EVENTS[index];
+  renderEventFeed(index);
+  renderRouteTrail(index);
+  renderMapMarkers(index);
+  renderEscapeRoute(index);
+  renderBubbleZone(index);
+  renderFigurePositions(index);
+  flyToEvent(index);
+  renderStockPrice(index);
+  renderFever(ev);
+  renderSentiment(index);
+  renderStats(index);
+  renderRumors(index);
+  renderTimeline(index);
+}
+
+function jumpTo(index){
+  stopTimer();
+  state.playing=false;
+  document.getElementById('btnPlay').innerHTML='&#9654;';
+  document.getElementById('btnPlay').classList.remove('active');
+  updateView(index);
+}
+
+function advance(){
+  if(state.currentIndex<EVENTS.length-1){
+    updateView(state.currentIndex+1);
+  }else{
+    stopTimer();
+    state.playing=false;
+    document.getElementById('btnPlay').innerHTML='&#9654;';
+    document.getElementById('btnPlay').classList.remove('active');
+  }
+}
+
+function togglePlay(){
+  state.playing=!state.playing;
+  const btn=document.getElementById('btnPlay');
+  if(state.playing){
+    btn.innerHTML='&#10074;&#10074;';btn.classList.add('active');
+    startTimer();
+  }else{
+    btn.innerHTML='&#9654;';btn.classList.remove('active');
+    stopTimer();
+  }
+}
+
+function startTimer(){
+  stopTimer();
+  const interval=Math.max(600,3200/state.speed);
+  state.timer=setInterval(advance,interval);
+}
+function stopTimer(){
+  if(state.timer){clearInterval(state.timer);state.timer=null}
+}
+function setSpeed(s){
+  state.speed=s;
+  document.querySelectorAll('.speed-btn').forEach(b=>{
+    b.classList.toggle('active',Number(b.dataset.speed)===s);
+  });
+  if(state.playing)startTimer();
+}
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+function init(){
+  initMap();
+  renderFigures();
+
+  // Tabs
+  document.querySelectorAll('.feed-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.feed-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      state.activePhase=tab.dataset.phase;
+      renderEventFeed(state.currentIndex);
+    });
+  });
+
+  // Controls
+  document.getElementById('btnPlay').addEventListener('click',togglePlay);
+  document.getElementById('btnPrev').addEventListener('click',()=>{
+    if(state.currentIndex>0){jumpTo(state.currentIndex-1)}
+  });
+  document.getElementById('btnNext').addEventListener('click',()=>{
+    if(state.currentIndex<EVENTS.length-1){
+      stopTimer();state.playing=false;
+      document.getElementById('btnPlay').innerHTML='&#9654;';
+      document.getElementById('btnPlay').classList.remove('active');
+      updateView(state.currentIndex+1);
+    }
+  });
+
+  // Speed
+  document.querySelectorAll('.speed-btn').forEach(b=>{
+    b.addEventListener('click',()=>setSpeed(Number(b.dataset.speed)));
+  });
+
+  // Slider
+  const slider=document.getElementById('tlSlider');
+  slider.addEventListener('input',()=>{
+    stopTimer();state.playing=false;
+    document.getElementById('btnPlay').innerHTML='&#9654;';
+    document.getElementById('btnPlay').classList.remove('active');
+    updateView(Number(slider.value));
+  });
+
+  // Initial render
+  updateView(0);
+
+  // Auto-play after delay
+  setTimeout(()=>{
+    if(state.playing){
+      document.getElementById('btnPlay').innerHTML='&#10074;&#10074;';
+      startTimer();
+    }
+  },2000);
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
